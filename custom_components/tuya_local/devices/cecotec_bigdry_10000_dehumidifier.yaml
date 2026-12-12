@@ -14,13 +14,22 @@ entities:
       - id: 1
         type: boolean
         name: switch
-      # Verified against the app and the manual: dehumidify, laundry, fan only
+      # Verified against the app and the manual: dehumidify, laundry, fan only.
+      # In dehumidify mode the humidity setting can also be CO (25) or
+      # AU (95); those are offered here as the modes continuous and auto.
+      # To leave them, set a percentage as the target humidity.
       - id: 2
         type: string
         name: mode
         mapping:
           - dps_val: "1"
             value: normal
+            constraint: humidity_setting
+            conditions:
+              - dps_val: 25
+                value: continuous
+              - dps_val: 95
+                value: auto
           - dps_val: "2"
             value: laundry
           - dps_val: "3"
@@ -29,7 +38,8 @@ entities:
         type: integer
         name: current_humidity
       # 30-90 % in steps of 5. The device also uses 25 (CO, continuous)
-      # and 95 (AU, auto comfort); those are set with the select below.
+      # and 95 (AU, auto comfort); see the mode above and the select below.
+      # Those two are not real targets, so no target is reported for them.
       - id: 4
         type: integer
         name: humidity
@@ -37,12 +47,47 @@ entities:
           min: 30
           max: 90
         mapping:
+          - dps_val: 25
+            value: null
+          - dps_val: 95
+            value: null
           - step: 5
+      # The raw humidity setting, including 25 (CO) and 95 (AU); used by
+      # the mode mapping above.
+      - id: 4
+        type: integer
+        name: humidity_setting
       # Accepted and stored by the device, but no visible effect on this
       # model (no swing, no change in panel lighting). Kept as an attribute.
       - id: 8
         type: boolean
         name: unknown_8
+  # The same five modes as the dehumidifier entity, as an entity of its
+  # own so that mode changes show up in the activity log.
+  - entity: select
+    name: Mode
+    icon: "mdi:air-humidifier"
+    category: config
+    dps:
+      - id: 2
+        type: string
+        name: option
+        mapping:
+          - dps_val: "1"
+            value: Normal
+            constraint: humidity_setting
+            conditions:
+              - dps_val: 25
+                value: Continuous
+              - dps_val: 95
+                value: Auto
+          - dps_val: "2"
+            value: Dry clothes
+          - dps_val: "3"
+            value: Fan only
+      - id: 4
+        type: integer
+        name: humidity_setting
   # The full cycle of the humidity buttons, as shown on the display
   - entity: select
     name: Humidity setting
