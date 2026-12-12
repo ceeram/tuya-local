@@ -133,7 +133,7 @@ entities:
       - id: 1
         type: boolean
         name: switch
-      # Two speeds. "1" = low and "2" = high is assumed, not yet verified.
+      # Two speeds, verified against the panel lights: "1" = low, "2" = high.
       - id: 6
         type: string
         name: speed
