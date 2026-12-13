@@ -170,8 +170,9 @@ entities:
       - id: 7
         type: boolean
         name: lock
-  # Fault 2 was observed when the tank is removed; the app shows
-  # "full or removed" for it. A full tank itself is not yet verified.
+  # Fault 2 is reported both when the tank is removed and when the float
+  # switch trips (tested by tilting the device); the app shows "full or
+  # removed" for it.
   - entity: binary_sensor
     translation_key: tank_full
     dps:
